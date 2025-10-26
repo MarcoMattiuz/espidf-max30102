@@ -50,13 +50,13 @@ void app_main() {
     }
     
     // Initialize MAX30102 in multi-LED mode with reduced LED power
-    esp_ret = init_multiled_mode(&device, 0x1F, 0x1F);
+    esp_ret = init_multiled_mode(&device, 0x1F, 0x1F, MAX30102_SPO2_RANGE_4096 | MAX30102_SPO2_400_SPS | MAX30102_SPO2_LED_PW_411);
     if (esp_ret != ESP_OK) {
         printf("Failed to initialize multi-LED mode: %d\n", esp_ret);
         abort();
     }
 
-    // Step 7: Configura il FIFO
+    // set FIFO configuration: sample averaging = 4 (every sample is avg of 4 misurations), rollover enabled, almost full = 15
     esp_ret = max30102_set_register(&device, MAX30102_FIFO_CFG_ADDR, MAX30102_SMP_AVE_4 | MAX30102_FIFO_ROLL_OVER | 0x0F);
     if (esp_ret != ESP_OK) {
         printf("Failed to configure FIFO: %d\n", esp_ret);
@@ -72,55 +72,18 @@ void app_main() {
 
     while (1)
     {
-        // Leggi i puntatori FIFO ad ogni iterazione
-        uint8_t wr_ptr_addr = MAX30102_FIFO_WR_PTR_ADDR;
-        uint8_t rd_ptr_addr = MAX30102_FIFO_RD_PTR_ADDR;
-        uint8_t wr_ptr, rd_ptr;
-
-        i2c_master_transmit_receive(device.i2c_dev_handle, &wr_ptr_addr, 1, &wr_ptr, 1, 1000);
-        i2c_master_transmit_receive(device.i2c_dev_handle, &rd_ptr_addr, 1, &rd_ptr, 1, 1000);
-
-        uint8_t num_samples = (wr_ptr - rd_ptr) & 0x1F;  // FIFO è profonda 32 campioni (5 bit)
+        max30102_i2c_read_multiled_data(&device);
+        vTaskDelay(100 / portTICK_PERIOD_MS); // 200ms delay - leggi ~20 campioni per volta
         
-        printf("Running... WR_PTR: %d, RD_PTR: %d, Samples: %d\n", wr_ptr, rd_ptr, num_samples);
-        
-        // Se ci sono campioni disponibili, leggi solo i primi 5 (per non svuotare tutto il FIFO)
-        if (num_samples > 0) {
-            int samples_to_read = (num_samples > 5) ? 5 : num_samples;
-            printf("Reading %d samples from FIFO...\n", samples_to_read);
-            
-            for (int i = 0; i < samples_to_read; i++) {
-                // In modalità MULTILED con 2 LED, ogni campione è di 6 bytes (3 per LED)
-                uint8_t fifo_data_addr = MAX30102_FIFO_DATA_ADDR;
-                uint8_t sample_data[6]; // 3 bytes per LED1 + 3 bytes per LED2
-                
-                // Leggi 6 bytes dal registro FIFO_DATA
-                esp_err_t read_result = i2c_master_transmit_receive(device.i2c_dev_handle, 
-                                                                  &fifo_data_addr, 1, 
-                                                                  sample_data, 6, 1000);
-                
-                if (read_result == ESP_OK) {
-                    // Ricostruisci i valori a 18 bit per ciascun LED
-                    uint32_t led1_value = ((uint32_t)sample_data[0] << 16) | 
-                                         ((uint32_t)sample_data[1] << 8) | 
-                                         sample_data[2];
-                    led1_value &= 0x3FFFF; // Maschera per 18 bit
-                    
-                    uint32_t led2_value = ((uint32_t)sample_data[3] << 16) | 
-                                         ((uint32_t)sample_data[4] << 8) | 
-                                         sample_data[5];
-                    led2_value &= 0x3FFFF; // Maschera per 18 bit
-                    
-                    printf("Sample %d - LED1 (Red): %lu, LED2 (IR): %lu\n", 
-                           i+1, led1_value, led2_value);
-                } else {
-                    printf("Failed to read FIFO data: %d\n", read_result);
-                    break;
-                }
+        // Stampa solo i primi 10 valori non-zero per non intasare il terminale
+        printf("=== Buffer Status ===\n");
+        for(int i = 0; i < MAX30102_BPM_SAMPLES_SIZE; i++) {
+            if(RED_buffer[i] != 0 || IR_buffer[i] != 0) {
+                printf("RED[%d]: %d, IR[%d]: %d, RED_filtered[%d]: %d, IR_filtered[%d]: %d\n", i, RED_buffer[i], i, IR_buffer[i], i, RED_dc_buffer[i], i, IR_dc_buffer[i]);
             }
         }
-        
-        vTaskDelay(500 / portTICK_PERIOD_MS); // 500ms delay between reads
+        printf("Recent index - RED: %d, IR: %d\n", RED_buffer_index, IR_buffer_index);
+        vTaskDelay(1000 / portTICK_PERIOD_MS); // 1s delay before next printout
     }
 
    

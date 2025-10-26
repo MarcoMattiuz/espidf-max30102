@@ -173,18 +173,9 @@
 #define MAX30102_ALL                                UINT8_C(0x07)
 
 // /**\name Settings selection macros */
-#define MAX30102_BPM_SAMPLES_SIZE 200 /*!< The size of the buffer for the samples from sensor */
+#define MAX30102_BPM_SAMPLES_SIZE 100 /*!< The size of the buffer for the samples from sensor */
 #define MAX30102_BPM_PERIOD_SAMPLE_SIZE 4 /*!< The size of the buffer for average period */
-#define MAX30102_BPM_NO_SAMPLES MAX30102_BPM_SAMPLES_SIZE + 1 /*!< Dummy value for zero-crossing detection indexes */
-/*!
- * @brief Interface selection Enums
- */
-enum max30102_intf {
-    /*< SPI interface */
-    MAX30102_SPI_INTF,
-    /*< I2C interface */
-    MAX30102_I2C_INTF
-};
+// #define MAX30102_BPM_NO_SAMPLES MAX30102_BPM_SAMPLES_SIZE + 1 /*!< Dummy value for zero-crossing detection indexes */
 
 /*!
  * @brief Type definitions
@@ -234,21 +225,7 @@ typedef MAX30102_INTF_RET_TYPE (*max30102_write_fptr_t)(uint8_t reg_addr, const 
  */
 typedef void (*max30102_delay_us_fptr_t)(uint32_t period);
 
-struct max30102_data
-{
-    uint32_t bpm32;
-    double bpm;
-};
 
-/*!
- * @brief MAX30102 sensor settings structure.
- */
-struct max30102_settings
-{
-    uint8_t fifo;
-    uint8_t spo2;
-    uint8_t multiled;
-};
 
 /*!
  * @brief max30102 device structure
@@ -271,5 +248,9 @@ struct max30102_dev
     i2c_master_dev_handle_t i2c_dev_handle;
     i2c_device_config_t i2c_dev_config;
 };
+
+
+
+
 
 #endif /* MAX30102_DEFS_H_ */
