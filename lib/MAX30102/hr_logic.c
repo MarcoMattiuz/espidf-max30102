@@ -6,6 +6,7 @@ static int32_t IR_dc_estimate = 0;
 int16_t cbuf[32];
 uint8_t offset = 0;
 
+
 static const uint16_t FIRCoeffs[12] = {172, 321, 579, 927, 1360, 1858, 2390, 2916, 3391, 3768, 4012, 4096};
 int32_t mul16(int16_t x, int16_t y)
 {
@@ -44,3 +45,5 @@ int16_t get_IR_AC(uint32_t sample) {
     int16_t dc_estimate = averageDCEstimator(&IR_dc_estimate, sample);
     return lowPassFIRFilter(sample - dc_estimate);
 }
+
+

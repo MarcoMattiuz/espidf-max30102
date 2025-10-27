@@ -3,7 +3,7 @@
 #include "driver/i2c_master.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
-#include "MAX30102_comunication.h"
+#include "MAX30102.h"
 
 // pin definitions
 static const i2c_port_num_t i2c_port = 0; // I2C port number
@@ -49,15 +49,15 @@ void app_main() {
         abort();
     }
     
-    // Initialize MAX30102 in multi-LED mode with reduced LED power
-    esp_ret = init_multiled_mode(&device, 0x1F, 0x1F, MAX30102_SPO2_RANGE_4096 | MAX30102_SPO2_400_SPS | MAX30102_SPO2_LED_PW_411);
+    // Initialize MAX30102 in multi-LED mode with balanced LED power
+    esp_ret = init_multiled_mode(&device,0x1F, 0x1F, MAX30102_SPO2_RANGE_4096 | MAX30102_SPO2_50_SPS | MAX30102_SPO2_LED_PW_411);
     if (esp_ret != ESP_OK) {
         printf("Failed to initialize multi-LED mode: %d\n", esp_ret);
         abort();
     }
 
     // set FIFO configuration: sample averaging = 4 (every sample is avg of 4 misurations), rollover enabled, almost full = 15
-    esp_ret = max30102_set_register(&device, MAX30102_FIFO_CFG_ADDR, MAX30102_SMP_AVE_4 | MAX30102_FIFO_ROLL_OVER | 0x0F);
+    esp_ret = max30102_set_register(&device, MAX30102_FIFO_CFG_ADDR, MAX30102_SMP_AVE_4 | MAX30102_FIFO_ROLL_OVER | 0x1F);
     if (esp_ret != ESP_OK) {
         printf("Failed to configure FIFO: %d\n", esp_ret);
         abort();
@@ -69,21 +69,14 @@ void app_main() {
         printf("Failed to reset FIFO registers: %d\n", esp_ret);
         abort();
     }
+    
 
+    
     while (1)
-    {
-        max30102_i2c_read_multiled_data(&device);
-        vTaskDelay(100 / portTICK_PERIOD_MS); // 200ms delay - leggi ~20 campioni per volta
+    {   
+        max30102_i2c_read_multiled_data_one(&device);
         
-        // Stampa solo i primi 10 valori non-zero per non intasare il terminale
-        printf("=== Buffer Status ===\n");
-        for(int i = 0; i < MAX30102_BPM_SAMPLES_SIZE; i++) {
-            if(RED_buffer[i] != 0 || IR_buffer[i] != 0) {
-                printf("RED[%d]: %d, IR[%d]: %d, RED_filtered[%d]: %d, IR_filtered[%d]: %d\n", i, RED_buffer[i], i, IR_buffer[i], i, RED_dc_buffer[i], i, IR_dc_buffer[i]);
-            }
-        }
-        printf("Recent index - RED: %d, IR: %d\n", RED_buffer_index, IR_buffer_index);
-        vTaskDelay(1000 / portTICK_PERIOD_MS); // 1s delay before next printout
+        vTaskDelay(20 / portTICK_PERIOD_MS); 
     }
 
    

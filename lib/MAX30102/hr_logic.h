@@ -11,4 +11,5 @@
 // Parametri
 int16_t get_RED_AC(uint32_t sample);
 int16_t get_IR_AC(uint32_t sample);
+
 #endif /* HR_LOGIC_H_ */
