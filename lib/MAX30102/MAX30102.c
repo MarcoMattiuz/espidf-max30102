@@ -9,14 +9,7 @@ int16_t RED_ac_buffer[MAX30102_BPM_SAMPLES_SIZE] = {0};
 int16_t IR_ac_buffer[MAX30102_BPM_SAMPLES_SIZE] = {0};
 int head_beat_count = 0;
 
-/**
- * @brief Get current time in milliseconds
- * 
- * @return uint32_t Current time in milliseconds since system boot
- */
-uint32_t get_time_ms(void) {
-    return (uint32_t)(xTaskGetTickCount() * portTICK_PERIOD_MS);
-}
+
 
 esp_err_t max30102_set_register(struct max30102_dev *device, uint8_t reg,uint8_t mode){
     uint8_t txbuf[2];
@@ -109,6 +102,16 @@ static uint32_t last_beat_sample = 0;
 static const uint32_t MIN_BEAT_INTERVAL = 25; // Minimum samples between beats (0.5 seconds at 50 SPS)
 uint32_t sample_counter = 0; // Global sample counter for accurate BPM calculation
 int threshold = 8;
+long lastBeatSample = 0; // Sample number at which the last beat occurred
+float BPM = 0.0f;
+float oldBPM = 0.0f;
+float avgBPM = 0.0f;
+int countBPMmeasures = 1;
+const float SAMPLE_RATE = 50.0f; // 50 samples per second
+#define RATE_SIZE 4 //Increase this for more averaging. 4 is good.
+float rates[RATE_SIZE]; //Array of heart rates
+int rateSpot = 0;
+
 bool beat_detected(int16_t ir_ac) {
     bool beatDetected = false;
 
@@ -163,15 +166,7 @@ bool beat_detected(int16_t ir_ac) {
     return(beatDetected);
 }    
 
-long lastBeatSample = 0; // Sample number at which the last beat occurred
-float BPM = 0.0f;
-float oldBPM = 0.0f;
-float avgBPM = 0.0f;
-int countBPMmeasures = 1;
-const float SAMPLE_RATE = 50.0f; // 50 samples per second
-#define RATE_SIZE 4 //Increase this for more averaging. 4 is good.
-float rates[RATE_SIZE]; //Array of heart rates
-int rateSpot = 0;
+
 void max30102_i2c_read_multiled_data_one(struct max30102_dev *device) {
 
     // In multiled mode with 2 LEDs, each sample is 6 bytes (3 per LED)

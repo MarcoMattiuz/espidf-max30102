@@ -75,7 +75,6 @@ void app_main() {
     while (1)
     {   
         max30102_i2c_read_multiled_data_one(&device);
-        
         vTaskDelay(20 / portTICK_PERIOD_MS); 
     }
 
