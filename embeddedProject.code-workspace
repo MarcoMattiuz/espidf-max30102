@@ -1,0 +1,28 @@
+{
+	"folders": [
+		{
+			"name": "embeddedProject",
+			"path": "../../../embeddedProject"
+		},
+		{
+			"name": "max30102test",
+			"path": "../../../max30102test"
+		},
+		{
+			"name": "MAX30102espidfLibrary",
+			"path": "../.."
+		},
+		{
+			"name": "raspberry pico",
+			"path": "../../../../Documents/PlatformIO/Projects/raspberry pico"
+		}
+	],
+	"settings": {
+		"files.associations": {
+			"max30102_defs.h": "c",
+			"sdkconfig.h": "c",
+			"compare": "cpp",
+			"cstdint": "cpp"
+		}
+	}
+}

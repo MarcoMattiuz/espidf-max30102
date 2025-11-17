@@ -234,16 +234,7 @@ struct max30102_dev
 {
     /*< Chip Id */
     uint8_t chip_id;
-
-    /*< Interface function pointer used to enable the device address for I2C and chip selection for SPI */
     void *intf_ptr;
-
-    /*< Interface Selection
-     * For SPI, intf = MAX30102_SPI_INTF
-     * For I2C, intf = MAX30102_I2C_INTF
-     * */
-    // enum max30102_intf intf;
-
     /*< Read function pointer */
     i2c_master_dev_handle_t i2c_dev_handle;
     i2c_device_config_t i2c_dev_config;
