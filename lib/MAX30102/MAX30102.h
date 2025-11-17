@@ -34,6 +34,8 @@ extern uint32_t sample_counter; // Global sample counter for accurate BPM calcul
 
 esp_err_t max30102_set_register(struct max30102_dev *device, uint8_t reg, uint8_t mode);
 esp_err_t init_multiled_mode(struct max30102_dev *device, uint8_t led_red_power, uint8_t led_ir_power, uint8_t SPO2_config);
+esp_err_t init_hr_mode(struct max30102_dev *device, uint8_t led_red_power, uint8_t led_ir_power, uint8_t SPO2_config);
+
 esp_err_t reset_fifo_registers(struct max30102_dev *device);
 void max30102_i2c_read_multiled_data_burst(struct max30102_dev *device);
 void max30102_i2c_read_multiled_data_one(struct max30102_dev *device);
